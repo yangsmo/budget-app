@@ -2,21 +2,7 @@ import Storage from "expo-sqlite/kv-store";
 import { useState } from "react";
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-const CATEGORIES = ["식비", "교통", "쇼핑", "주거", "기타"];
-
-type Expense = {
-  id: string;
-  amount: number;
-  date: string;
-  category: string;
-  memo: string;
-};
-const STORAGE_KEY = "expenses";
-
-function loadExpenses(): Expense[] {
-  const saved = Storage.getItemSync(STORAGE_KEY);
-  return saved ? JSON.parse(saved) : [];
-}
+import { CATEGORIES, type Expense, STORAGE_KEY, loadExpenses } from "@/lib/expenses";
 function today() {
   const d = new Date();
   const month = String(d.getMonth() + 1).padStart(2, "0");
