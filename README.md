@@ -1,56 +1,52 @@
-# Welcome to your Expo app 👋
+# 가계부 앱
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+한 달 총지출과 카테고리별 지출을 한눈에 보여 주는 모바일 가계부예요.
 
-## Get started
+## 만든 이유
 
-1. Install dependencies
+AI를 잘 활용하는 방법을 직접 익혀 보고 싶어서 만들었어요.
 
-   ```bash
-   npm install
-   ```
+## 스크린샷
 
-2. Start the app
+| 기록 | 통계 | 지출 없는 달 |
+| --- | --- | --- |
+| <img src="screenshots/record.jpg" width="220" alt="기록 화면"> | <img src="screenshots/stats.jpg" width="220" alt="통계 화면"> | <img src="screenshots/empty.jpg" width="220" alt="지출 없는 달 화면"> |
 
-   ```bash
-   npx expo start
-   ```
+## 주요 기능
 
-In the output, you'll find options to open the app in a
+- 지출 기록: 금액, 날짜, 카테고리, 메모
+- 지출 수정(톡 누르기)과 삭제(꾹 누르기)
+- 앱을 껐다 켜도 남는 휴대폰 안 저장
+- 월별 총지출, 카테고리별 비율과 차트
+- 이전 달, 다음 달 이동
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 기술 스택
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- React Native, Expo (SDK 58), TypeScript
+- Expo Router: 탭 화면 이동
+- expo-sqlite (kv-store): 휴대폰 안에 저장
+- react-native-gifted-charts: 차트
 
-## Get a fresh project
+## 문제와 해결
 
-When you're ready, run:
+- **잘못된 날짜가 통계에서 빠지는 문제**: `12/5`처럼 입력하면 저장은 되지만 어느 달에도 포함되지 않았어요. 저장하기 전에 날짜 모양과 실제로 있는 날짜인지 확인하게 고쳤어요.
+- **수정 중인 항목을 삭제하면 다음 지출이 사라지는 문제**: 삭제한 뒤에도 앱이 수정 상태로 남아 있었어요. 수정 중인 항목을 지우면 수정 상태도 끝나게 고쳤어요.
+
+## 배운 점
+
+- 초보자도 AI에게 쉬운 설명을 들으며 시간을 들이면 앱을 만들 수 있다는 것을 배웠어요.
+- 휴대폰 안에 저장해야 앱을 껐다 켜도 기록이 남는다는 것을 배웠어요.
+- 입력한 값을 저장하기 전에 확인해야 잘못된 기록을 막을 수 있다는 것을 배웠어요.
+- 화면에서 바뀌는 값은 `useState`로 기억한다는 것을 배웠어요.
+## 실행 방법
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+휴대폰의 Expo Go 앱으로 QR 코드를 찍으면 실행돼요.
 
-### Other setup steps
+## 만든 방법
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Claude(AI)에게 안내를 받아 배우면서, 코드를 직접 넣고 휴대폰에서 확인하며 만들었어요.

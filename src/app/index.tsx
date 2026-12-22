@@ -2,7 +2,8 @@ import Storage from "expo-sqlite/kv-store";
 import { useState } from "react";
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { CATEGORIES, type Expense, STORAGE_KEY, loadExpenses } from "@/lib/expenses";
+import { CATEGORIES, CATEGORY_COLORS, type Expense, STORAGE_KEY, loadExpenses } from "@/lib/expenses";
+import { COLORS } from "@/lib/theme";
 function today() {
   const d = new Date();
   const month = String(d.getMonth() + 1).padStart(2, "0");
@@ -10,6 +11,12 @@ function today() {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
+function isValidDate(text: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const [year, month, day] = text.split("-").map(Number);
+  const d = new Date(year, month - 1, day);
+  return d.getMonth() === month - 1 && d.getDate() === day;
+}
 export default function Index() {
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(today());
@@ -23,7 +30,10 @@ export default function Index() {
       Alert.alert("금액을 확인해 주세요", "0보다 큰 숫자만 입력할 수 있어요.");
       return;
     }
-
+    if (!isValidDate(date)) {
+      Alert.alert("날짜를 확인해 주세요", "2026-12-25처럼 입력해 주세요.");
+      return;
+    }
     const newExpense: Expense = {
             id: editingId ?? Date.now().toString(),
       amount: value,
@@ -59,23 +69,31 @@ export default function Index() {
           const next = expenses.filter((e) => e.id !== id);
           setExpenses(next);
           Storage.setItemSync(STORAGE_KEY, JSON.stringify(next));
+                    if (editingId === id) {
+            setEditingId(null);
+          }
         },
       },
     ]);
   }
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>금액</Text>
-      <TextInput
-        style={styles.input}
-        value={amount}
-        onChangeText={setAmount}
-        keyboardType="number-pad"
-        placeholder="예: 12000"
-      />
-
-      <Text style={styles.label}>날짜</Text>
-      <TextInput style={styles.input} value={date} onChangeText={setDate} />
+           <View style={styles.twoColumns}>
+        <View style={styles.column}>
+          <Text style={styles.label}>금액</Text>
+          <TextInput
+            style={styles.input}
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType="number-pad"
+            placeholder="예: 12000"
+          />
+        </View>
+        <View style={styles.column}>
+          <Text style={styles.label}>날짜</Text>
+          <TextInput style={styles.input} value={date} onChangeText={setDate} />
+        </View>
+      </View>
 
       <Text style={styles.label}>카테고리</Text>
       <View style={styles.chips}>
@@ -109,7 +127,8 @@ export default function Index() {
         ListEmptyComponent={<Text style={styles.empty}>아직 기록이 없어요</Text>}
                 renderItem={({ item }) => (
                     <Pressable style={styles.row} onPress={() => handleEdit(item)} onLongPress={() => handleDelete(item.id)}>
-            <View>
+                        <View style={[styles.dot, { backgroundColor: CATEGORY_COLORS[item.category] }]} />
+            <View style={styles.rowInfo}>
               <Text style={styles.rowTitle}>
                 {item.category} · {item.memo}
               </Text>
@@ -124,26 +143,46 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, gap: 8 },
-  label: { fontSize: 16, fontWeight: "bold", marginTop: 8 },
-  input: { borderWidth: 1, borderColor: "#ccc", borderRadius: 8, padding: 12, fontSize: 16 },
+  container: { flex: 1, padding: 16, gap: 8, backgroundColor: COLORS.background },
+  twoColumns: { flexDirection: "row", gap: 12 },
+  column: { flex: 1, gap: 8 },
+  label: { fontSize: 14, fontWeight: "bold", color: COLORS.muted, marginTop: 4 },
+  input: {
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    padding: 12,
+    fontSize: 16,
+    color: COLORS.text,
+  },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1, borderColor: "#ccc", borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14 },
-  chipSelected: { backgroundColor: "#2e7d32", borderColor: "#2e7d32" },
-  chipTextSelected: { color: "white" },
-  button: { backgroundColor: "#2e7d32", borderRadius: 8, padding: 14, alignItems: "center", marginTop: 16 },
+  chip: {
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+  },
+  chipSelected: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  chipTextSelected: { color: "white", fontWeight: "bold" },
+  button: { backgroundColor: COLORS.primary, borderRadius: 12, padding: 14, alignItems: "center", marginTop: 8 },
   buttonText: { color: "white", fontSize: 16, fontWeight: "bold" },
-  list: { marginTop: 16 },
-  empty: { textAlign: "center", color: "#888", marginTop: 16 },
+  list: { marginTop: 8 },
+  empty: { textAlign: "center", color: COLORS.muted, marginTop: 24 },
   row: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#eee",
+    gap: 12,
+    backgroundColor: COLORS.card,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 8,
   },
-  rowTitle: { fontSize: 16 },
-  rowDate: { fontSize: 13, color: "#888", marginTop: 2 },
-  rowAmount: { fontSize: 16, fontWeight: "bold" },
+  dot: { width: 12, height: 12, borderRadius: 6 },
+  rowInfo: { flex: 1 },
+  rowTitle: { fontSize: 16, color: COLORS.text },
+  rowDate: { fontSize: 13, color: COLORS.muted, marginTop: 2 },
+  rowAmount: { fontSize: 16, fontWeight: "bold", color: COLORS.text },
 });
